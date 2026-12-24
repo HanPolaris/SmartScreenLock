@@ -1,0 +1,72 @@
+<UserControl x:Class="SmartScreenLock.App.Views.ProfilesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Rule">
+            <DockPanel Margin="0,8,0,0">
+                <ui:Button DockPanel.Dock="Right" Content="移除" CommandParameter="{Binding Rule}"
+                    Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                <TextBlock VerticalAlignment="Center" Text="{Binding Label}" TextWrapping="Wrap"/>
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,12,24,24">
+            <DockPanel Margin="0,6,0,12">
+                <ui:Button DockPanel.Dock="Right" Content="恢复自动" Command="{Binding ResumeAutomaticCommand}"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding Config.ActiveProfile.Name}" FontSize="21" FontWeight="SemiBold"/>
+                    <TextBlock Opacity=".8"><Run Text="{Binding SourceLabel, Mode=OneWay}"/>　·　默认情景　<Run Text="{Binding DefaultName, Mode=OneWay}"/></TextBlock>
+                </StackPanel>
+            </DockPanel>
+            <Border Style="{DynamicResource PanelCard}">
+                <StackPanel>
+                    <TextBlock Text="选择要管理或添加规则的情景" Margin="0,0,0,10" FontWeight="SemiBold"/>
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Content="删除" Click="ConfirmDelete"/>
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0" Content="设为默认" Command="{Binding MakeDefaultCommand}"/>
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="立即使用" Command="{Binding UseTargetCommand}"/>
+                        <ComboBox ItemsSource="{Binding ProfileChoices}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                  SelectedValue="{Binding TargetId, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,10,0,0">
+                        <ui:Button DockPanel.Dock="Right" Content="重命名" Command="{Binding EditProfileCommand}" CommandParameter="rename"/>
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0" Content="复制" Command="{Binding EditProfileCommand}" CommandParameter="copy"/>
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="新建" Command="{Binding EditProfileCommand}" CommandParameter="new"/>
+                        <ui:TextBox PlaceholderText="输入新名称" MaxLength="48" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <TextBlock Text="手动选择持续至恢复自动或退出。使用情景后，可在电源与隐私等页面编辑策略。" TextWrapping="Wrap" Margin="0,9,0,0" Opacity=".76" FontSize="12"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource PanelCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Content="刷新" Command="{Binding RefreshWifiCommand}"/>
+                        <CheckBox Content="连接指定 Wi-Fi 时自动切换" IsChecked="{Binding WifiEnabled}"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding WifiStatus.Description, StringFormat=当前 Wi-Fi　{0}}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Content="添加规则" Command="{Binding AddWifiCommand}"/>
+                        <ui:Button DockPanel.Dock="Right" Content="使用当前" Command="{Binding UseWifiCommand}" Margin="6,0"/>
+                        <ui:TextBox PlaceholderText="Wi-Fi 名称，区分大小写" Text="{Binding Ssid, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding WifiRows}" ItemTemplate="{StaticResource Rule}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource PanelCard}">
+                <StackPanel>
+                    <CheckBox Content="按每日时间段自动切换" IsChecked="{Binding ScheduleEnabled}"/>
+                    <TextBlock Opacity=".76" Text="支持跨午夜。重叠时先匹配上方规则，Wi-Fi 规则优先。" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <DockPanel LastChildFill="False">
+                        <ui:Button DockPanel.Dock="Right" Content="添加规则" Command="{Binding AddScheduleCommand}"/>
+                        <TextBox Width="94" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock VerticalAlignment="Center" Margin="10,0" Text="至"/>
+                        <TextBox Width="94" Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding ScheduleRows}" ItemTemplate="{StaticResource Rule}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

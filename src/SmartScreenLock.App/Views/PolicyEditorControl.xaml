@@ -1,0 +1,34 @@
+<UserControl x:Class="SmartScreenLock.App.Views.PolicyEditorControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Border Style="{DynamicResource PanelCard}">
+            <DockPanel>
+                <ComboBox DockPanel.Dock="Right" Width="106" SelectedIndex="{Binding Unit}">
+                    <ComboBoxItem Content="秒"/><ComboBoxItem Content="分钟"/>
+                </ComboBox>
+                <TextBox DockPanel.Dock="Right" Width="82" Margin="0,0,8,0" Text="{Binding Idle, UpdateSourceTrigger=PropertyChanged}"/>
+                <CheckBox Content="01    无活动后息屏" IsChecked="{Binding Policy.EnableIdleScreenOff}"/>
+            </DockPanel>
+        </Border>
+        <Border Style="{DynamicResource PanelCard}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Width="106" VerticalAlignment="Center" Text="分钟后"/>
+                <TextBox DockPanel.Dock="Right" Width="82" Margin="0,0,8,0" Text="{Binding LockMinutes, UpdateSourceTrigger=PropertyChanged}"/>
+                <CheckBox Content="02    息屏后锁定 Windows" IsChecked="{Binding Policy.EnableDelayedLock}"/>
+            </DockPanel>
+        </Border>
+        <Border Style="{DynamicResource PanelCard}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Width="106" VerticalAlignment="Center" Text="分钟后"/>
+                <TextBox DockPanel.Dock="Right" Width="82" Margin="0,0,8,0" Text="{Binding SleepMinutes, UpdateSourceTrigger=PropertyChanged}"/>
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox Content="03    息屏后" IsChecked="{Binding Policy.EnableDelayedPowerAction}"/>
+                    <ComboBox Width="106" Margin="10,0" SelectedIndex="{Binding ActionIndex}">
+                        <ComboBoxItem Content="睡眠"/><ComboBoxItem Content="休眠"/>
+                    </ComboBox>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

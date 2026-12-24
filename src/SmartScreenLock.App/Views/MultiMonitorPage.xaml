@@ -1,0 +1,85 @@
+<UserControl x:Class="SmartScreenLock.App.Views.MultiMonitorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,12,24,24" DataContext="{Binding Monitors}">
+            <DockPanel Margin="0,6,0,12">
+                <ui:Button DockPanel.Dock="Right" Content="{Binding ActionLabel}" Command="{Binding ToggleCommand}"/>
+                <TextBlock Text="选择独立息屏的显示器" Style="{DynamicResource Section}" Margin="0" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Border Style="{DynamicResource PanelCard}">
+                <StackPanel>
+                    <Viewbox Height="190" StretchDirection="DownOnly" Margin="0,4,0,16">
+                        <ItemsControl ItemsSource="{Binding Tiles}" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding Left}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Top}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ToggleButton Width="{Binding Width}" Height="{Binding Height}" IsEnabled="{Binding Selectable}"
+                                        IsChecked="{Binding Selected}" ToolTip="{Binding Screen.DeviceName}" ToolTipService.ShowOnDisabled="True">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border x:Name="Frame" CornerRadius="9" Background="#35536B" BorderThickness="2" BorderBrush="#65839A" Padding="7">
+                                                    <Viewbox StretchDirection="DownOnly"><ContentPresenter/></Viewbox>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Frame" Property="BorderBrush" Value="#5BD8C6"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Frame" Property="Background" Value="#096D65"/>
+                                                        <Setter TargetName="Frame" Property="BorderBrush" Value="#69DFCA"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter TargetName="Frame" Property="Background" Value="#172F53"/>
+                                                        <Setter TargetName="Frame" Property="BorderBrush" Value="#28466F"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Label}" Foreground="White" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Resolution}" Foreground="#D6F1EE" FontSize="14" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="✓ 已选中" Foreground="#B5FFF3" Margin="0,6,0,0" HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Selected}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Viewbox>
+                    <TextBlock Text="{Binding Hint}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="点击副屏并保存选择。双击黑幕或再次按副屏快捷键即可恢复，主屏可继续操作。" Opacity=".75" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="息屏隐私联动" Style="{DynamicResource Section}"/>
+            <Border Style="{DynamicResource PanelCard}">
+                <StackPanel>
+                    <CheckBox x:Name="Mute" Content="息屏时静音系统声音" IsChecked="{Binding Privacy.MuteOnScreenOff}"/>
+                    <StackPanel Margin="28,0,0,0" IsEnabled="{Binding ElementName=Mute, Path=IsChecked}">
+                        <CheckBox Content="仅快捷息屏时静音" IsChecked="{Binding Privacy.MuteOnlyOnManualScreenOff}"/>
+                        <CheckBox Content="亮屏时恢复原静音状态" IsChecked="{Binding Privacy.RestoreMuteOnWake}"/>
+                    </StackPanel>
+                    <CheckBox Content="息屏时暂停正在播放的媒体" IsChecked="{Binding Privacy.PauseMediaOnScreenOff}"/>
+                    <TextBlock Text="仅全屏息屏触发隐私联动。副屏独立黑幕不会改变声音或播放状态。" Opacity=".75" Margin="0,9,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,118 @@
+<UserControl x:Class="SmartScreenLock.App.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:SmartScreenLock.App.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,12,24,24">
+            <Border CornerRadius="14" Padding="25,22" Margin="0,0,0,12">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8">
+                        <GradientStop Color="#172F53" Offset="0"/>
+                        <GradientStop Color="#126864" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Supply}" Foreground="#D6F1EE" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Config.ActiveProfile.Name}" Foreground="#D6F1EE"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Status}" FontSize="30" FontWeight="SemiBold" Foreground="White" Margin="0,14,0,4"/>
+                    <TextBlock Text="{Binding Countdown}" FontSize="17" Foreground="White"/>
+                    <TextBlock Text="{Binding ExemptionMessage}" Foreground="#FFE3A3" TextWrapping="Wrap" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Margin" Value="0,10,0,0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExemptionMessage}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="6" Margin="0,18,0,0" Foreground="#7DE7D3" Background="#506F939F"/>
+                </StackPanel>
+            </Border>
+            <UniformGrid Columns="4" Margin="-4,0,-4,4">
+                <UniformGrid.Resources>
+                    <Style TargetType="Border" x:Key="QuickCard" BasedOn="{StaticResource PanelCard}">
+                        <Setter Property="Padding" Value="10,12"/>
+                        <Setter Property="Margin" Value="4,0,4,0"/>
+                    </Style>
+                </UniformGrid.Resources>
+                <Border Style="{StaticResource QuickCard}" IsEnabled="{Binding Config.Enabled}">
+                    <StackPanel>
+                        <TextBlock Text="快速息屏" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Config.Hotkeys.QuickScreenOff}" Opacity=".76" Height="32"
+                            Margin="0,10,0,8" Padding="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                        <ui:Button Content="立即息屏" Appearance="Primary" HorizontalAlignment="Stretch" Command="{Binding QuickOffCommand}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource QuickCard}">
+                    <StackPanel>
+                        <TextBlock Text="蓝牙离开锁屏" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Bluetooth.Summary}" ToolTip="{Binding Bluetooth.Summary}" Opacity=".76"
+                            Height="32" Margin="0,10,0,8" Padding="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                        <ui:ToggleSwitch IsChecked="{Binding BluetoothEnabled, Mode=TwoWay}" AutomationProperties.Name="蓝牙离开锁屏"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource QuickCard}" IsEnabled="{Binding Config.Enabled}">
+                    <StackPanel>
+                        <TextBlock Text="咖啡模式" FontWeight="SemiBold"/>
+                        <ComboBox HorizontalAlignment="Stretch" Height="32" Margin="0,10,0,8" SelectedIndex="{Binding CoffeeIndex}">
+                            <ComboBoxItem Content="30 分钟"/><ComboBoxItem Content="1 小时"/>
+                            <ComboBoxItem Content="2 小时"/><ComboBoxItem Content="手动关闭"/>
+                        </ComboBox>
+                        <ui:Button Command="{Binding ToggleCoffeeCommand}" HorizontalAlignment="Stretch">
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="开启常亮"/>
+                                        <Style.Triggers><DataTrigger Binding="{Binding Coffee}" Value="True"><Setter Property="Text" Value="关闭常亮"/></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </ui:Button>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource QuickCard}">
+                    <StackPanel>
+                        <TextBlock Text="副屏控制" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Monitors.Hint}" ToolTip="{Binding Monitors.Hint}" Opacity=".76"
+                            Height="32" Margin="0,10,0,8" Padding="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                        <ui:Button Content="{Binding Monitors.ActionLabel}" HorizontalAlignment="Stretch"
+                            ToolTip="{Binding Monitors.Hint}" ToolTipService.ShowOnDisabled="True" Command="{Binding Monitors.ToggleCommand}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <ItemsControl ItemsSource="{Binding Bluetooth.Devices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,6,0,0">
+                            <Ellipse Style="{DynamicResource DeviceDot}"/>
+                            <ProgressBar DockPanel.Dock="Right" Width="95" Height="4" Maximum="100" Value="{Binding Strength, Mode=OneWay}"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Margin="8,0,12,0"/>
+                            <TextBlock Text="{Binding Device.Name}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <DockPanel Margin="0,10,0,4">
+                <ui:Button DockPanel.Dock="Right" Command="{Binding TogglePolicyCommand}" Content="{Binding PolicyAction}"/>
+                <TextBlock Text="最近动态" Style="{DynamicResource Section}"/>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Recent}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,4">
+                            <TextBlock Width="92" Opacity=".65" Text="{Binding Time, StringFormat={}{0:HH:mm:ss}}"/>
+                            <TextBlock Width="110" Text="{Binding Source}"/>
+                            <TextBlock Text="{Binding Detail}"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

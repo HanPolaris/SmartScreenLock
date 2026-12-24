@@ -1,0 +1,32 @@
+<UserControl x:Class="SmartScreenLock.App.Views.PowerRulesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:SmartScreenLock.App.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,12,24,24">
+            <TextBlock Text="息屏方式" Style="{DynamicResource Section}"/>
+            <UniformGrid Columns="2">
+                <Border Style="{DynamicResource PanelCard}" Margin="0,0,6,10">
+                    <StackPanel>
+                        <RadioButton x:Name="Hard" Content="硬息屏" IsChecked="{Binding Hardware}"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Opacity=".72" Text="关闭背光以省电。鼠标微动时，部分设备可能短暂亮屏。"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource PanelCard}" Margin="6,0,0,10">
+                    <StackPanel>
+                        <RadioButton x:Name="Soft" Content="软息屏 / 混合防误触" IsChecked="{Binding Hybrid}"/>
+                        <TextBlock Text="全屏黑幕遮挡桌面，防止误触。" TextWrapping="Wrap" Margin="0,8" Opacity=".72"/>
+                        <CheckBox Content="叠加关闭硬件背光" IsEnabled="{Binding Hybrid}" IsChecked="{Binding Backlight}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <TextBlock Text="自动息屏与后续操作" Style="{DynamicResource Section}"/>
+            <TabControl Background="Transparent" BorderThickness="0" Padding="0,12,0,0">
+                <TabItem Header="接通电源 (AC)"><views:PolicyEditorControl DataContext="{Binding Ac}"/></TabItem>
+                <TabItem Header="使用电池 (DC)"><views:PolicyEditorControl DataContext="{Binding Dc}"/></TabItem>
+            </TabControl>
+            <TextBlock Opacity=".75" TextWrapping="Wrap" Text="空闲时间可设为 10 秒至 240 分钟。锁屏与睡眠都从息屏时开始计时。只需息屏时，请关闭第 2、3 项。"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

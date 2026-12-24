@@ -1,0 +1,16 @@
+# Cursor Rules — 自定义智能锁屏软件 (SmartScreenLock)
+
+You are working on **SmartScreenLock** (自定义智能锁屏软件), a Windows 10/11 C# (.NET 8) + WPF (WPF-UI Fluent) system-tray utility.
+
+## Mandatory Reading Order
+1. Read `AGENTS.md` for non-negotiable engineering guardrails and build commands.
+2. Read `docs/05-MILESTONES-AND-TASKS.md` to know which milestone/task you are executing.
+3. Reference `docs/01-PRD.md`, `docs/02-ARCHITECTURE.md`, `docs/03-WINDOWS-API-SPEC.md`, and `docs/04-UI-UX-SPEC.md` as the single source of truth before implementing any module.
+
+## Strict Guardrails
+- Target framework: `net8.0-windows10.0.19041.0` (C# 12, `<Nullable>enable</Nullable>`).
+- Never modify Windows power plans via `powercfg`; always use non-destructive `SetThreadExecutionState` takeover and restore `ES_CONTINUOUS` on exit/crash.
+- Low-level keyboard/mouse hooks (`WH_KEYBOARD_LL` / `WH_MOUSE_LL`) must return in <5ms, never do blocking IO, and ALWAYS preserve emergency escape (`Hold Esc 3s` and `Ctrl+Alt+Del`).
+- Bluetooth lock must respect its Master Toggle (`BluetoothLock.Enabled`), support dual-mode (Classic/BLE connection + BLE RSSI), use a grace countdown, and pause automatically when the local Bluetooth radio is turned off.
+- Keep `SmartScreenLock.Core` free of WPF/Win32 dependencies so all state-machine and exemption logic is unit-testable.
+- Run `dotnet build` and `dotnet test` after completing each milestone before moving to the next.
